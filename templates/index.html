@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI-Based Placement Prediction System</title>
+    <style>
+        body { font-family: Arial; background-color: #f0f4f8; margin: 0; padding: 0; }
+        .container { width: 50%; margin: 50px auto; }
+        h1 { text-align: center; margin-bottom: 30px; }
+        form { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        label { display: block; margin-top: 10px; }
+        input, select { width: 100%; padding: 8px; margin-top: 5px; border-radius: 6px; border: 1px solid #ccc; }
+        button { margin-top: 15px; padding: 10px 20px; background: #3498db; color: white; border: none; border-radius: 8px; cursor: pointer; }
+        button:hover { background: #2980b9; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>AI-Based Placement Prediction System</h1>
+    <form method="POST" action="/predict">
+        {% for col in feature_names %}
+            <label>{{ col.replace('_',' ').title() }}:</label>
+            {% if col == 'technical_skills' %}
+                <select name="{{ col }}">
+                    {% for i in range(1, 6) %}
+                        <option value="{{ i }}">{{ i }}</option>
+                    {% endfor %}
+                </select>
+            {% else %}
+                <input type="text" name="{{ col }}">
+            {% endif %}
+        {% endfor %}
+        <button type="submit">Predict</button>
+    </form>
+</div>
+</body>
+</html>

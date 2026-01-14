@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Placement Prediction Result</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: Arial; background-color: #f0f4f8; margin: 0; padding: 0; }
+        .container { width: 70%; margin: 30px auto; }
+        h1 { text-align: center; margin-bottom: 20px; }
+        .result { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .result-text { font-size: 20px; font-weight: bold; }
+        .placed { color: green; }
+        .not-placed { color: red; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+        th { background-color: #f7f7f7; }
+        .improvements li { color: #c0392b; font-weight: bold; margin-top: 5px; }
+        .back-btn { display: inline-block; padding: 10px 20px; background: #3498db; color: white; text-decoration: none; border-radius: 8px; margin-top: 20px; }
+        .back-btn:hover { background: #2980b9; }
+        .gauge-container { width: 300px; height: 300px; margin: 20px auto; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Placement Prediction Result</h1>
+    
+    <div class="result">
+        <p class="result-text {% if prediction=='Placed' %}placed{% else %}not-placed{% endif %}">
+            Prediction: {{ prediction }} <br>
+            Probability: {{ probability }}
+        </p>
+    </div>
+
+    <div class="gauge-container">
+        <canvas id="gaugeChart"></canvas>
+    </div>
+
+    <div class="result">
+        <h3>Student Metrics:</h3>
+        <table>
+            <tr><th>Metric</th><th>Value</th></tr>
+            {% for key, val in student_data.items() %}
+                <tr><td>{{ key.replace("_"," ").title() }}</td><td>{{ val }}</td></tr>
+            {% endfor %}
+            <tr><td>Placement Probability</td><td>{{ probability }}</td></tr>
+        </table>
+    </div>
+
+    {% if improvements %}
+    <div class="result">
+        <h3>Suggestions to Improve:</h3>
+        <ul class="improvements">
+            {% for tip in improvements %}
+                <li>{{ tip }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <a href="/" class="back-btn">Predict Another Student</a>
+</div>
+
+<script>
+const ctx = document.getElementById('gaugeChart').getContext('2d');
+const chance = {{ probability.replace('%','')|float }};
+const gaugeChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Chance', 'Remaining'],
+        datasets: [{ data: [chance, 100 - chance], backgroundColor: ['#27ae60', '#ecf0f1'], borderWidth: 0 }]
+    },
+    options: { circumference: 180, rotation: 270, cutout: '70%', plugins: { tooltip: { enabled: false }, legend: { display: false } } }
+});
+</script>
+
+</body>
+</html>
